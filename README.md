@@ -1,7 +1,7 @@
 # live-preview
 
-Give a Docker stack that runs on a **GitHub Actions runner** a public HTTPS link (Cloudflare quick tunnel), keep it up
-for N minutes, watch it, and **keep its Postgres database between runs**. No server, no account other than GitHub.
+live-preview gives a Docker stack on a **GitHub Actions runner** a public HTTPS link for N minutes.
+The link is a Cloudflare quick tunnel. The action watches the stack and **keeps its Postgres database between runs**. No server, no account other than GitHub.
 Good for: showing a work-in-progress to a client, a recruiter test that must be reachable for an afternoon,
 pull-request previews. Not for: permanent hosting (a run lives at most 6 hours and the link changes every run).
 
