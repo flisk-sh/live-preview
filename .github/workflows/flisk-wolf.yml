@@ -19,13 +19,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           repository: flisk-sh/flisk-inference
           ref: 898b92f225278397047545ba636321a5ee53a8b6
           path: portal
-      - uses: oven-sh/setup-bun@v2
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
       - name: Install Ollama
         run: |
           curl -fsSL https://github.com/ollama/ollama/releases/download/v0.40.13/ollama-linux-amd64.tar.zst | sudo tar --zstd -x -C /usr/local
