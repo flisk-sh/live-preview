@@ -14,7 +14,7 @@ jobs:
   first-run:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Start the demo stack
         run: |
           # Start from no saved state: the action restores the saved database when it starts and
@@ -33,7 +33,7 @@ jobs:
     needs: first-run
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Start the demo stack (empty database)
         run: docker compose -f examples/demo/docker-compose.yml up -d --wait
       - uses: ./
