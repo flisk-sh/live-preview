@@ -4,6 +4,7 @@
 #      UNAME_M (override for tests; defaults to `uname -m`), DRY_RUN=1 or --dry-run (print the package URL, install nothing).
 set -euo pipefail
 version="${CLOUDFLARED_VERSION:-2026.10.3}"
+# default_sha256 below are the sha256 of that release's .deb assets (GitHub release asset digest); update them with the version.
 dry_run="${DRY_RUN:-0}"
 [ "${1:-}" = "--dry-run" ] && dry_run=1
 
@@ -17,11 +18,11 @@ machine="${UNAME_M:-$(uname -m)}"
 case "$machine" in
   x86_64|amd64)
     pkg=amd64
-    default_sha256="0000000000000000000000000000000000000000000000000000000000000000"
+    default_sha256="297d906a8fef396ec888b51571e783d594bde280f3b44d63e8fa343ef2c4cc4e"
     ;;
   aarch64|arm64)
     pkg=arm64
-    default_sha256="0000000000000000000000000000000000000000000000000000000000000000"
+    default_sha256="9382c5406c5cb64821114360550b8903c600b20052e9e82359acf343834be2b7"
     ;;
   *)
     echo "::error::unsupported runner architecture '$machine': cloudflared packages are published for x86_64 (amd64) and aarch64 (arm64) only" >&2
