@@ -4,14 +4,15 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-permissions:
-  contents: write
+permissions: {}
 # Both runs share one saved-state branch, so two self-tests must never overlap.
 concurrency:
   group: self-test
   cancel-in-progress: false
 jobs:
   first-run:
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -30,6 +31,8 @@ jobs:
           state-key: ${{ secrets.STATE_KEY || 'self-test-key' }}
       - run: test -n "${{ steps.lp.outputs.url }}" && echo "link was ${{ steps.lp.outputs.url }}"
   second-run:
+    permissions:
+      contents: write
     needs: first-run
     runs-on: ubuntu-latest
     steps:
