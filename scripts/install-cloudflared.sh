@@ -6,10 +6,10 @@ set -euo pipefail
 version="${CLOUDFLARED_VERSION:-2026.10.3}"
 # default_sha256 below are the sha256 of that release's .deb assets (GitHub release asset digest); update them with the version.
 dry_run="${DRY_RUN:-0}"
-[ "${1:-}" = "--dry-run" ] && dry_run=1
+[[ "${1:-}" = "--dry-run" ]] && dry_run=1
 
 # An installed cloudflared already works on any architecture, so keep it (same as the old step).
-if [ "$dry_run" = 0 ] && command -v cloudflared >/dev/null 2>&1; then
+if [[ "$dry_run" = 0 ]] && command -v cloudflared >/dev/null 2>&1; then
   echo "cloudflared is already installed: $(command -v cloudflared)"
   exit 0
 fi
@@ -33,7 +33,7 @@ esac
 expected_sha256="${CLOUDFLARED_SHA256:-$default_sha256}"
 
 url="https://github.com/cloudflare/cloudflared/releases/download/$version/cloudflared-linux-$pkg.deb"
-if [ "$dry_run" = 1 ]; then
+if [[ "$dry_run" = 1 ]]; then
   echo "$url"
   exit 0
 fi

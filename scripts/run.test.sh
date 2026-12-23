@@ -36,7 +36,7 @@ chmod +x "$fixture/bin/"*
 
 env -i PATH="$fixture/bin:/usr/bin:/bin" LP_DIR="$fixture" MINUTES=1 bash "$here/run.sh"
 probes=$(wc -l < "$fixture/requests")
-if [ "$probes" -ne 3 ]; then
+if [[ "$probes" -ne 3 ]]; then
   echo "expected one readiness probe and two monitoring probes, got $probes total" >&2
   exit 1
 fi

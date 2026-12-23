@@ -14,7 +14,7 @@ mkdir -p "$dir"
 user="${PG_USER:-$(docker exec "$pg" sh -c 'echo "${POSTGRES_USER:-postgres}"')}"
 db="${PG_DB:-$(docker exec "$pg" psql -U "$user" -d postgres -Atc "select datname from pg_database order by 1" \
   | grep -vxE 'postgres|template0|template1' | grep -v '_test$' | head -1 || true)}"
-[ -n "$db" ] || db=postgres
+[[ -n "$db" ]] || db=postgres
 
 case "${1:-}" in
   restore)

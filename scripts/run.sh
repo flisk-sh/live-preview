@@ -34,17 +34,17 @@ publish_status() {
 publish_status "$url"
 
 fails=0; restarts=0; last_save=0
-while [ "$(date +%s)" -lt "$until_s" ]; do
+while [[ "$(date +%s)" -lt "$until_s" ]]; do
   url=$(cat "$LP_DIR/url"); ok=1
   curl -fsS -m 15 -o /dev/null "$url${HEALTH_PATH:-/}" 2>/dev/null || ok=0
-  [ -n "${HEALTH_CMD:-}" ] && { bash -c "$HEALTH_CMD" >/dev/null 2>&1 || ok=0; }
-  if [ "$ok" = 1 ]; then fails=0; else fails=$((fails + 1)); echo "::warning::check failed ($fails in a row) for $url"; fi
-  if [ "$fails" -ge 3 ]; then
-    [ "$restarts" -ge 5 ] && { echo "::error::the tunnel failed 5 times; giving up"; exit 1; }
+  [[ -n "${HEALTH_CMD:-}" ]] && { bash -c "$HEALTH_CMD" >/dev/null 2>&1 || ok=0; }
+  if [[ "$ok" = 1 ]]; then fails=0; else fails=$((fails + 1)); echo "::warning::check failed ($fails in a row) for $url"; fi
+  if [[ "$fails" -ge 3 ]]; then
+    [[ "$restarts" -ge 5 ]] && { echo "::error::the tunnel failed 5 times; giving up"; exit 1; }
     restarts=$((restarts + 1)); echo "::warning::restarting the tunnel ($restarts); the link changes"
     if bash "$here/tunnel.sh"; then fails=0; echo "NEW LINK: $(cat "$LP_DIR/url")"; publish_status "$(cat "$LP_DIR/url")"; echo "::notice title=Live preview link (restart $restarts)::$(cat "$LP_DIR/url")"; echo "- Link after restart $restarts: $(cat "$LP_DIR/url")" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"; fi
   fi
-  if [ $(( $(date +%s) - last_save )) -ge 120 ]; then save; last_save=$(date +%s); fi
+  if [[ $(( $(date +%s) - last_save )) -ge 120 ]]; then save; last_save=$(date +%s); fi
   sleep 30
 done
 echo "the end time passed after $restarts tunnel restart(s)"
