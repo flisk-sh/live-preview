@@ -30,9 +30,12 @@ done
 echo "$url" > "$dir/url"
 # A fresh quick-tunnel name usually answers within 20 seconds, but Cloudflare sometimes publishes it only 5 to 20 minutes
 # later (github.com/cloudflare/cloudflared/issues/1835). A new tunnel would start that wait again, so stay with this one for
-# at least 12 minutes.
-for probe in $(seq 240); do
-  [[ "$probe" != 40 ]] || echo "::warning::$url has no address yet; waiting for up to 12 minutes"
+# 12 minutes. The clock counts, not the number of tries: one try can take 10 seconds.
+wait_s="${TUNNEL_WAIT:-720}"; warn_s="${TUNNEL_WARN:-120}"; began=$SECONDS; warned=""
+while (( SECONDS - began < wait_s )); do
+  if [[ -z "$warned" ]] && (( SECONDS - began >= warn_s )); then
+    warned=1; echo "::warning::$url has no address yet; waiting for up to $((wait_s / 60)) minutes"
+  fi
   curl --proto '=https' -fsS -m 10 -o /dev/null "$url$health" 2>/dev/null && { echo "tunnel up: $url"; exit 0; }
   sleep 3
 done

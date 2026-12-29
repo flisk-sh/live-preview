@@ -46,4 +46,12 @@ export LP_DIR="$fixture/late"
 SILENT_PROBES=150 bash "$here/tunnel.sh"
 test "$(cat "$LP_DIR/url")" = "$url"
 test "$(wc -l < "$LP_DIR/requests")" -eq 151
+
+# The wait and the warning follow the clock, however long one try takes.
+export LP_DIR="$fixture/never"
+status=0
+output=$(TUNNEL_WAIT=2 TUNNEL_WARN=1 SILENT_PROBES=100000 bash "$here/tunnel.sh" 2>&1) || status=$?
+test "$status" -eq 1
+test "$(grep -c 'has no address yet' <<< "$output")" -eq 1
+grep -Fq "did not answer / in time" <<< "$output"
 echo 'All tunnel cases passed'

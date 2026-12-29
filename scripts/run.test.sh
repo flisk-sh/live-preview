@@ -42,3 +42,27 @@ if [[ "$probes" -ne 3 ]]; then
 fi
 test "$(cat "$fixture/clock")" -eq 150
 echo 'The preview stays up for a full minute after readiness'
+
+# The link dies and its replacement never answers: the run still ends on time, and the database is saved meanwhile.
+dead="$fixture/dead"; mkdir -p "$dead/scripts"
+cp "$here/run.sh" "$here/tunnel.sh" "$dead/scripts/"
+printf '#!/usr/bin/env bash\necho save >> "$LP_DIR/saves"\n' > "$dead/scripts/state.sh"
+echo 0 > "$dead/clock"
+cat > "$fixture/bin/sleep" <<'EOF'
+#!/usr/bin/env bash
+/bin/sleep 0.02
+# only run.sh's own pauses move the clock
+case "$1" in 30 | 5) echo "$(( $(cat "$LP_DIR/clock") + $1 ))" > "$LP_DIR/clock" ;; esac
+EOF
+cat > "$fixture/bin/curl" <<'EOF'
+#!/usr/bin/env bash
+[ -e "$LP_DIR/up-once" ] && exit 1
+touch "$LP_DIR/up-once"
+EOF
+SECONDS=0
+env -i PATH="$fixture/bin:/usr/bin:/bin" LP_DIR="$dead" MINUTES=10 PG_CONTAINER=db STATE_KEY=k bash "$dead/scripts/run.sh"
+test "$(cat "$dead/clock")" -ge 600
+test "$(cat "$dead/clock")" -le 640
+test "$(wc -l < "$dead/saves")" -ge 5
+test "$SECONDS" -lt 60
+echo 'A replacement that never answers holds up neither the end nor the saves'

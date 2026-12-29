@@ -10,6 +10,18 @@ minutes="${MINUTES:-60}"
 
 save() { [ -n "${PG_CONTAINER:-}" ] && [ -n "${STATE_KEY:-}" ] && bash "$here/state.sh" save || true; }
 trap 'save' EXIT
+last_save=0
+save_when_due() { if [[ $(( $(date +%s) - last_save )) -ge 120 ]]; then save; last_save=$(date +%s); fi; }
+# A new name can take 12 minutes. The preview still ends on time and the database is still saved while that runs.
+restart_tunnel() {
+  bash "$here/tunnel.sh" & local pid=$!
+  while kill -0 "$pid" 2>/dev/null; do
+    if [[ "$(date +%s)" -ge "$until_s" ]]; then kill "$pid" 2>/dev/null; wait "$pid" 2>/dev/null; return 1; fi
+    save_when_due
+    sleep 5
+  done
+  wait "$pid"
+}
 
 # tunnel.sh waits long for a slow name. If that one never answers, a second tunnel with another name gets the same time.
 bash "$here/tunnel.sh" || { echo "::warning::the first tunnel did not come up; trying another"; bash "$here/tunnel.sh" || exit 1; }
@@ -33,7 +45,7 @@ publish_status() {
 }
 publish_status "$url"
 
-fails=0; restarts=0; last_save=0
+fails=0; restarts=0
 while [[ "$(date +%s)" -lt "$until_s" ]]; do
   url=$(cat "$LP_DIR/url"); ok=1
   curl --proto '=https' -fsS -m 15 -o /dev/null "$url${HEALTH_PATH:-/}" 2>/dev/null || ok=0
@@ -42,9 +54,9 @@ while [[ "$(date +%s)" -lt "$until_s" ]]; do
   if [[ "$fails" -ge 3 ]]; then
     [[ "$restarts" -ge 5 ]] && { echo "::error::the tunnel failed 5 times; giving up"; exit 1; }
     restarts=$((restarts + 1)); echo "::warning::restarting the tunnel ($restarts); the link changes"
-    if bash "$here/tunnel.sh"; then fails=0; echo "NEW LINK: $(cat "$LP_DIR/url")"; publish_status "$(cat "$LP_DIR/url")"; echo "::notice title=Live preview link (restart $restarts)::$(cat "$LP_DIR/url")"; echo "- Link after restart $restarts: $(cat "$LP_DIR/url")" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"; fi
+    if restart_tunnel; then fails=0; echo "NEW LINK: $(cat "$LP_DIR/url")"; publish_status "$(cat "$LP_DIR/url")"; echo "::notice title=Live preview link (restart $restarts)::$(cat "$LP_DIR/url")"; echo "- Link after restart $restarts: $(cat "$LP_DIR/url")" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"; fi
   fi
-  if [[ $(( $(date +%s) - last_save )) -ge 120 ]]; then save; last_save=$(date +%s); fi
+  save_when_due
   sleep 30
 done
 echo "the end time passed after $restarts tunnel restart(s)"
