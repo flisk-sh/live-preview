@@ -43,6 +43,7 @@ test "$(cat "$LP_DIR/requests")" = "$url/"
 
 # Cloudflare can publish the name minutes late: the same tunnel must still be used then, not given up.
 export LP_DIR="$fixture/late"
+# Each try asks twice, so 150 silent requests are 75 tries.
 SILENT_PROBES=150 bash "$here/tunnel.sh"
 test "$(cat "$LP_DIR/url")" = "$url"
 test "$(wc -l < "$LP_DIR/requests")" -eq 151
