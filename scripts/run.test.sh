@@ -45,7 +45,7 @@ echo 'The preview stays up for a full minute after readiness'
 
 # The link dies and its replacement never answers: the run still ends on time, and the database is saved meanwhile.
 dead="$fixture/dead"; mkdir -p "$dead/scripts"
-cp "$here/run.sh" "$here/tunnel.sh" "$dead/scripts/"
+cp "$here/run.sh" "$here/tunnel.sh" "$here/reach.sh" "$dead/scripts/"
 printf '#!/usr/bin/env bash\necho save >> "$LP_DIR/saves"\n' > "$dead/scripts/state.sh"
 echo 0 > "$dead/clock"
 cat > "$fixture/bin/sleep" <<'EOF'

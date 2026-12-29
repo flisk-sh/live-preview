@@ -25,7 +25,7 @@ jobs:
 The link is printed in the log and the job summary, and is the `url` output.
 
 ## What it does
-1. Installs `cloudflared`, opens a quick tunnel to `origin` and waits until the public name answers `health-path`.
+1. Installs `cloudflared`, opens a quick tunnel to `origin` and waits until the public name answers `health-path`. When the runner's own DNS does not know the name, 1.1.1.1 is asked.
 2. Every 30 s checks the public link (and `health-cmd`, e.g. a `docker exec` probe). After 3 failures in a row it opens
    a new tunnel (new link, up to 5 times).
 3. With `pg-container`: restores the last saved database before the app is used, saves it (encrypted with AES-256,

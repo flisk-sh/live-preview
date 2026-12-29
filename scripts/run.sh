@@ -48,7 +48,7 @@ publish_status "$url"
 fails=0; restarts=0
 while [[ "$(date +%s)" -lt "$until_s" ]]; do
   url=$(cat "$LP_DIR/url"); ok=1
-  curl --proto '=https' -fsS -m 15 -o /dev/null "$url${HEALTH_PATH:-/}" 2>/dev/null || ok=0
+  bash "$here/reach.sh" "$url${HEALTH_PATH:-/}" 15 || ok=0
   [[ -n "${HEALTH_CMD:-}" ]] && { bash -c "$HEALTH_CMD" >/dev/null 2>&1 || ok=0; }
   if [[ "$ok" = 1 ]]; then fails=0; else fails=$((fails + 1)); echo "::warning::check failed ($fails in a row) for $url"; fi
   if [[ "$fails" -ge 3 ]]; then

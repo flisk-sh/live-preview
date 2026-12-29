@@ -2,6 +2,7 @@
 # Starts (or restarts) a Cloudflare quick tunnel to ORIGIN and writes its public URL to $LP_DIR/url.
 # Env: ORIGIN (default http://127.0.0.1:8080), HOST_HEADER (optional), HEALTH_PATH (default /), LP_DIR.
 set -euo pipefail
+here="$(cd "$(dirname "$0")" && pwd)"
 origin="${ORIGIN:-http://127.0.0.1:8080}"
 health="${HEALTH_PATH:-/}"
 dir="${LP_DIR:?LP_DIR is required}"
@@ -36,7 +37,7 @@ while (( SECONDS - began < wait_s )); do
   if [[ -z "$warned" ]] && (( SECONDS - began >= warn_s )); then
     warned=1; echo "::warning::$url has no address yet; waiting for up to $((wait_s / 60)) minutes"
   fi
-  curl --proto '=https' -fsS -m 10 -o /dev/null "$url$health" 2>/dev/null && { echo "tunnel up: $url"; exit 0; }
+  bash "$here/reach.sh" "$url$health" && { echo "tunnel up: $url"; exit 0; }
   sleep 3
 done
 echo "::error::the tunnel $url did not answer $health in time"
