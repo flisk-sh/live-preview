@@ -28,12 +28,12 @@ for _ in $(seq 60); do
 done
 [[ -n "$url" ]] || { echo "::error::no tunnel URL"; tail -20 "$dir/tunnel.log"; exit 1; }
 echo "$url" > "$dir/url"
-# A fresh quick-tunnel name can take a while to resolve, so wait up to 3 minutes.
-for _ in $(seq 60); do
+# A fresh quick-tunnel name usually answers within 20 seconds. One that is silent for 90 never does, and run.sh asks for another.
+for _ in $(seq 30); do
   curl --proto '=https' -fsS -m 10 -o /dev/null "$url$health" 2>/dev/null && { echo "tunnel up: $url"; exit 0; }
   sleep 3
 done
-echo "::error::the tunnel $url did not answer $health within 3 minutes"
+echo "::error::the tunnel $url did not answer $health in time"
 host="${url#https://}"
 echo "last answer: $(curl --proto '=https' -sS -m 10 -o /dev/null -w '%{http_code}' "$url$health" 2>&1 || true)"
 echo "this machine resolves it to: $(getent ahosts "$host" | awk '{print $1}' | sort -u | tr '\n' ' ')"
