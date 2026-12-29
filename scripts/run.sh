@@ -11,13 +11,8 @@ minutes="${MINUTES:-60}"
 save() { [ -n "${PG_CONTAINER:-}" ] && [ -n "${STATE_KEY:-}" ] && bash "$here/state.sh" save || true; }
 trap 'save' EXIT
 
-# A new tunnel sometimes never answers: Cloudflare gives it a name that never resolves. Another one, with another name, usually does.
-for try in 1 2 3 4; do
-  bash "$here/tunnel.sh" && break
-  [[ "$try" -lt 4 ]] || exit 1
-  echo "::warning::tunnel $try did not come up; trying another"
-  sleep $((try * 20))
-done
+# tunnel.sh waits long for a slow name. If that one never answers, a second tunnel with another name gets the same time.
+bash "$here/tunnel.sh" || { echo "::warning::the first tunnel did not come up; trying another"; bash "$here/tunnel.sh" || exit 1; }
 until_s=$(( $(date +%s) + minutes * 60 ))
 url=$(cat "$LP_DIR/url")
 echo "url=$url" >> "${GITHUB_OUTPUT:-/dev/null}"

@@ -16,6 +16,7 @@ EOF
 cat > "$fixture/bin/curl" <<'EOF'
 #!/usr/bin/env bash
 printf '%s\n' "${@: -1}" >> "$LP_DIR/requests"
+[ "$(wc -l < "$LP_DIR/requests")" -gt "${SILENT_PROBES:-0}" ]
 EOF
 chmod +x "$fixture/bin/"*
 export PATH="$fixture/bin:$PATH"
@@ -39,4 +40,10 @@ printf '%s\n' "INF |  $url  |" > "$TUNNEL_TEST_LOG"
 bash "$here/tunnel.sh"
 test "$(cat "$LP_DIR/url")" = "$url"
 test "$(cat "$LP_DIR/requests")" = "$url/"
-echo 'Both tunnel log cases passed'
+
+# Cloudflare can publish the name minutes late: the same tunnel must still be used then, not given up.
+export LP_DIR="$fixture/late"
+SILENT_PROBES=150 bash "$here/tunnel.sh"
+test "$(cat "$LP_DIR/url")" = "$url"
+test "$(wc -l < "$LP_DIR/requests")" -eq 151
+echo 'All tunnel cases passed'

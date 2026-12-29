@@ -28,8 +28,11 @@ for _ in $(seq 60); do
 done
 [[ -n "$url" ]] || { echo "::error::no tunnel URL"; tail -20 "$dir/tunnel.log"; exit 1; }
 echo "$url" > "$dir/url"
-# A fresh quick-tunnel name usually answers within 20 seconds. One that is silent for 90 never does, and run.sh asks for another.
-for _ in $(seq 30); do
+# A fresh quick-tunnel name usually answers within 20 seconds, but Cloudflare sometimes publishes it only 5 to 20 minutes
+# later (github.com/cloudflare/cloudflared/issues/1835). A new tunnel would start that wait again, so stay with this one for
+# at least 12 minutes.
+for probe in $(seq 240); do
+  [[ "$probe" != 40 ]] || echo "::warning::$url has no address yet; waiting for up to 12 minutes"
   curl --proto '=https' -fsS -m 10 -o /dev/null "$url$health" 2>/dev/null && { echo "tunnel up: $url"; exit 0; }
   sleep 3
 done
