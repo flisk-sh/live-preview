@@ -16,6 +16,7 @@ EOF
 cat > "$fixture/bin/curl" <<'EOF'
 #!/usr/bin/env bash
 printf '%s\n' "${@: -1}" >> "$LP_DIR/requests"
+[ "$(wc -l < "$LP_DIR/requests")" -gt "${SILENT_PROBES:-0}" ]
 EOF
 chmod +x "$fixture/bin/"*
 export PATH="$fixture/bin:$PATH"
@@ -39,4 +40,18 @@ printf '%s\n' "INF |  $url  |" > "$TUNNEL_TEST_LOG"
 bash "$here/tunnel.sh"
 test "$(cat "$LP_DIR/url")" = "$url"
 test "$(cat "$LP_DIR/requests")" = "$url/"
-echo 'Both tunnel log cases passed'
+
+# Cloudflare can publish the name minutes late: the same tunnel must still be used then, not given up.
+export LP_DIR="$fixture/late"
+SILENT_PROBES=150 bash "$here/tunnel.sh"
+test "$(cat "$LP_DIR/url")" = "$url"
+test "$(wc -l < "$LP_DIR/requests")" -eq 151
+
+# The wait and the warning follow the clock, however long one try takes.
+export LP_DIR="$fixture/never"
+status=0
+output=$(TUNNEL_WAIT=2 TUNNEL_WARN=1 SILENT_PROBES=100000 bash "$here/tunnel.sh" 2>&1) || status=$?
+test "$status" -eq 1
+test "$(grep -c 'has no address yet' <<< "$output")" -eq 1
+grep -Fq "did not answer / in time" <<< "$output"
+echo 'All tunnel cases passed'
